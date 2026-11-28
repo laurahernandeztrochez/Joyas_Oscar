@@ -18,7 +18,7 @@ import javax.swing.table.DefaultTableModel;
 import joyas_oscar.controlador.MaterialControlador;
 import joyas_oscar.modelo.Material;
 
-/**
+/**prueba
  * Ventana para consultar y gestionar materiales del inventario, incluyendo
  * sus existencias, peso, precio y tipo.
  */
@@ -37,6 +37,7 @@ public class VentanaMaterial extends JFrame {
             return false;
         }
     };
+    
     private ArrayList<Material> materialesEnTabla = new ArrayList<>();
     private int idSeleccionado = -1;
 
@@ -47,7 +48,7 @@ public class VentanaMaterial extends JFrame {
         configurarVentana();
         personalizarDiseno();
         configurarEventos();
-        cargarTabla();
+        cargarTabla(controlador.listarMateriales());
     }
 
     private void configurarVentana() {
@@ -230,11 +231,11 @@ public class VentanaMaterial extends JFrame {
                 || mensaje.equals("Material actualizado")
                 || mensaje.equals("Material desactivado")) {
             limpiarFormulario();
-            cargarTabla();
+            cargarTabla(controlador.listarMateriales());
         }
     }
 
-    private void cargarTabla() {
+    private void cargarTabla(ArrayList<Material> lista) {
         try {
             materialesEnTabla = controlador.listarMateriales();
             modeloTabla.setRowCount(0);
@@ -362,6 +363,8 @@ public class VentanaMaterial extends JFrame {
         btnBuscar.setText("Buscar");
         btnBuscar.addActionListener(this::btnBuscarActionPerformed);
 
+        txtBuscar.addActionListener(this::txtBuscarActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -467,8 +470,24 @@ public class VentanaMaterial extends JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        // TODO add your handling code here:
+            
+       if (txtBuscar.getText().trim().isEmpty()) {
+        cargarTabla(controlador.listarMateriales());
+        return;
+    }
+
+    ArrayList<Material> resultado = controlador.buscarMaterialPorNombre(txtBuscar.getText());
+
+    if (resultado.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "No existe un material con ese nombre");
+    }
+
+cargarTabla(resultado);
     }//GEN-LAST:event_btnBuscarActionPerformed
+
+    private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtBuscarActionPerformed
 
     private final NumberFormat formatoMoneda =
             NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CO"));

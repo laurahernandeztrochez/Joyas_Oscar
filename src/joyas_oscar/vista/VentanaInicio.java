@@ -57,6 +57,13 @@ public class VentanaInicio extends javax.swing.JFrame {
     }
     
     private void cargarResumen() {
+          
+      addWindowListener(new java.awt.event.WindowAdapter() {
+    @Override
+    public void windowActivated(java.awt.event.WindowEvent e) {
+        cargarResumen();
+    }
+});
     java.time.LocalDate hoy = java.time.LocalDate.now();
     lblFecha.setText(hoy.toString());
 
@@ -82,6 +89,8 @@ public class VentanaInicio extends javax.swing.JFrame {
     lblVentas.setText("Venta del dia $" + ventas);
     lblPedidos.setText(pedidosPendientes + " Pedidos pendientes");
     lblPagos.setText(pagosPendientes + " Pagos pendientes");
+    
+    
 }
     
     private void aplicarPermisos(Usuario usuario) {
