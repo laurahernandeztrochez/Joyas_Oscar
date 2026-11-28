@@ -237,7 +237,7 @@ public class VentanaMaterial extends JFrame {
 
     private void cargarTabla(ArrayList<Material> lista) {
         try {
-            materialesEnTabla = controlador.listarMateriales();
+            materialesEnTabla = lista;
             modeloTabla.setRowCount(0);
             for (Material material : materialesEnTabla) {
                 modeloTabla.addRow(new Object[]{
