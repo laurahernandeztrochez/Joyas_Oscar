@@ -26,19 +26,24 @@ public class VentanaDetallePedido extends javax.swing.JFrame {
         personalizarDiseño();
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         
-     setSize(960, 620);
-    setMinimumSize(new java.awt.Dimension(960, 620));
-    setLocationRelativeTo(null);
-    setResizable(false);
+        setSize(960, 620);
+        setMinimumSize(new java.awt.Dimension(960, 620));
+        setLocationRelativeTo(null);
+        setResizable(false);
     
         this.idPedido = idPedido;
         cargarDetalle(idPedido);
    
     }
     
-      public VentanaDetallePedido() {
+    public VentanaDetallePedido() {
         initComponents();
         personalizarDiseño();
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(960, 620);
+        setMinimumSize(new java.awt.Dimension(960, 620));
+        setLocationRelativeTo(null);
+        setResizable(false);
     }
       
 private void cargarDetalle(int idPedido) {
@@ -193,6 +198,17 @@ private void cargarDetalle(int idPedido) {
     jScrollPane1.getViewport().setBackground(colorGrisOscuro);
     jScrollPane1.setBorder(javax.swing.BorderFactory.createLineBorder(colorDorado, 1));
     tblJoya.setFillsViewportHeight(true);
+
+    // Tamaños y posiciones fijos para conservar el diseño en todas las pruebas.
+    jLabel1.setBounds(40, 25, 260, 24);
+    jLabel8.setBounds(780, 25, 130, 24);
+    jLabel2.setBounds(40, 68, 180, 20);
+
+    jPanel1.setBounds(40, 105, 430, 180);
+    jPanel2.setBounds(490, 105, 430, 180);
+    jLabel4.setBounds(40, 300, 180, 24);
+    jScrollPane1.setBounds(40, 335, 520, 130);
+    jPanel3.setBounds(580, 335, 340, 130);
 }
    
     @SuppressWarnings("unchecked")
@@ -307,10 +323,6 @@ private void cargarDetalle(int idPedido) {
 
         tblJoya.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
             },
             new String [] {
                 "Joya", "Precio unitario", "Cantidad", "Subtotal"
@@ -354,64 +366,15 @@ private void cargarDetalle(int idPedido) {
 
         jLabel8.setText("SOLO LECTURA");
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel2)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jLabel8)
-                        .addGap(23, 23, 23))))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGap(0, 5, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel4))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 35, Short.MAX_VALUE)
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(38, 38, 38))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 335, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(12, 12, 12))))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
-                    .addComponent(jLabel8))
-                .addGap(18, 18, 18)
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jLabel4)))
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(26, 26, 26)
-                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        pack();
+        getContentPane().setLayout(null);
+        getContentPane().add(jLabel1);
+        getContentPane().add(jLabel8);
+        getContentPane().add(jLabel2);
+        getContentPane().add(jPanel1);
+        getContentPane().add(jPanel2);
+        getContentPane().add(jLabel4);
+        getContentPane().add(jScrollPane1);
+        getContentPane().add(jPanel3);
     }// </editor-fold>//GEN-END:initComponents
 
     
