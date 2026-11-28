@@ -445,7 +445,7 @@ public class VentanaInicio extends javax.swing.JFrame {
     }//GEN-LAST:event_btnClientesActionPerformed
 
     private void btnPagosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPagosActionPerformed
-          JOptionPane.showMessageDialog(this, "Módulo en construcción"); 
+          app.abrirPago();
     }//GEN-LAST:event_btnPagosActionPerformed
 
     private void btnJoyasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJoyasActionPerformed

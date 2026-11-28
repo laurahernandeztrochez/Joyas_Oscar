@@ -8,6 +8,11 @@ import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.Image;
 import java.net.URL;
+import java.sql.Date;
+import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Locale;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -17,21 +22,47 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import joyas_oscar.controlador.PagoControlador;
+import joyas_oscar.modelo.Pago;
+import joyas_oscar.modelo.Pedido;
+import joyas_oscar.repositorio.PagoRepositorio;
+import joyas_oscar.repositorio.PedidoRepositorio;
 public class VentanaPagos extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaPagos.class.getName());
+    private final PagoControlador controlador;
+    private final PedidoRepositorio pedidoRepositorio;
+    private final ArrayList<Pago> pagosEnTabla = new ArrayList<>();
+    private ArrayList<Pedido> pedidosDisponibles = new ArrayList<>();
+    private final NumberFormat formatoMoneda = NumberFormat.getCurrencyInstance(new Locale("es", "CO"));
+    private int idPagoSeleccionado = -1;
+    
+    public VentanaPagos(PagoControlador controlador) {
+        this(controlador, new PedidoRepositorio());
+    }
 
- 
-    
-    
-    public VentanaPagos() {
+    public VentanaPagos(PagoControlador controlador, PedidoRepositorio pedidoRepositorio) {
+        this.controlador = controlador;
+        this.pedidoRepositorio = pedidoRepositorio;
         initComponents();
+        configurarTabla();
+        configurarCombos();
+        configurarEventos();
         personalizarDiseño();
-       
+        cargarTabla(controlador.listarPagos());
         pack();
         setLocationRelativeTo(null);
-       setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(560, 620);
+        setResizable(false);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+    }
+
+    public VentanaPagos() {
+        this(new PagoControlador(new PagoRepositorio()), new PedidoRepositorio());
     }
     
     
@@ -162,6 +193,152 @@ tblPagos.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         }
         System.err.println("No se encontró pago.jpg en vista");
         return null;
+    }
+
+    private void configurarTabla() {
+        DefaultTableModel modelo = new DefaultTableModel(
+                new String[]{"Pedido", "Cliente", "Fecha", "Metodo", "Monto", "Estado"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tblPagos.setModel(modelo);
+        tblPagos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblPagos.setDefaultEditor(Object.class, null);
+        tblPagos.getTableHeader().setReorderingAllowed(false);
+        tblPagos.getTableHeader().setResizingAllowed(false);
+    }
+
+    private void configurarCombos() {
+        cmbMetodo.removeAllItems();
+        cmbMetodo.addItem("Efectivo");
+        cmbMetodo.addItem("Transferencia");
+        cmbMetodo.addItem("Tarjeta");
+        cmbMetodo.addItem("Nequi");
+
+        cmbEstado.removeAllItems();
+        cmbEstado.addItem("Pendiente");
+        cmbEstado.addItem("Pagado");
+        cmbEstado.addItem("Cancelado");
+
+        pedidosDisponibles = pedidoRepositorio.listar();
+        cmbPedido.removeAllItems();
+        for (Pedido pedido : pedidosDisponibles) {
+            String cliente = pedido.getCliente() == null
+                    ? "Sin cliente" : pedido.getCliente().getNombreCompleto();
+            cmbPedido.addItem("Pedido #" + pedido.getIdPedido() + " - " + cliente);
+        }
+        txtFecha.setText(LocalDate.now().toString());
+    }
+
+    private void configurarEventos() {
+        tblPagos.getSelectionModel().addListSelectionListener(evt -> {
+            if (!evt.getValueIsAdjusting()) {
+                mostrarSeleccionado();
+            }
+        });
+        btnCancelar.addActionListener(evt -> limpiarFormulario());
+        btnEditar.addActionListener(evt -> editarPago());
+        btnEliminar.addActionListener(evt -> eliminarPago());
+    }
+
+    private void cargarTabla(ArrayList<Pago> pagos) {
+        pagosEnTabla.clear();
+        pagosEnTabla.addAll(pagos);
+        DefaultTableModel modelo = (DefaultTableModel) tblPagos.getModel();
+        modelo.setRowCount(0);
+        for (Pago pago : pagos) {
+            Pedido pedido = pago.getPedido();
+            String nombreCliente = pedido == null || pedido.getCliente() == null
+                    ? "Sin cliente" : pedido.getCliente().getNombreCompleto();
+            modelo.addRow(new Object[]{
+                pedido == null ? "" : "#" + pedido.getIdPedido(),
+                nombreCliente,
+                pago.getFechaPago(),
+                pago.getMetodoPago(),
+                formatoMoneda.format(pago.getMonto()),
+                pago.getEstado()
+            });
+        }
+    }
+
+    private void mostrarSeleccionado() {
+        int fila = tblPagos.getSelectedRow();
+        if (fila < 0 || fila >= pagosEnTabla.size()) {
+            return;
+        }
+        Pago pago = pagosEnTabla.get(fila);
+        idPagoSeleccionado = pago.getIdPago();
+        txtMonto.setText(String.valueOf(pago.getMonto()));
+        txtFecha.setText(pago.getFechaPago());
+        seleccionarCombo(cmbMetodo, pago.getMetodoPago());
+        seleccionarCombo(cmbEstado, pago.getEstado());
+
+        if (pago.getPedido() != null) {
+            for (int i = 0; i < pedidosDisponibles.size(); i++) {
+                if (pedidosDisponibles.get(i).getIdPedido() == pago.getPedido().getIdPedido()) {
+                    cmbPedido.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void seleccionarCombo(JComboBox<String> combo, String valor) {
+        if (valor == null) {
+            return;
+        }
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            if (combo.getItemAt(i).equalsIgnoreCase(valor)) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private void limpiarFormulario() {
+        idPagoSeleccionado = -1;
+        txtMonto.setText("");
+        txtFecha.setText(LocalDate.now().toString());
+        txtBuscar.setText("");
+        cmbPedido.setSelectedIndex(pedidosDisponibles.isEmpty() ? -1 : 0);
+        cmbMetodo.setSelectedIndex(0);
+        cmbEstado.setSelectedIndex(0);
+        tblPagos.clearSelection();
+    }
+
+    private Pedido obtenerPedidoSeleccionado() {
+        int indice = cmbPedido.getSelectedIndex();
+        if (indice < 0 || indice >= pedidosDisponibles.size()) {
+            return null;
+        }
+        return pedidosDisponibles.get(indice);
+    }
+
+    private double leerMonto() {
+        try {
+            double monto = Double.parseDouble(txtMonto.getText().trim());
+            if (monto <= 0) {
+                throw new IllegalArgumentException("El monto debe ser mayor que cero");
+            }
+            return monto;
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Ingrese un monto valido");
+        }
+    }
+
+    private void validarFecha() {
+        try {
+            Date.valueOf(txtFecha.getText().trim());
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Ingrese la fecha con formato AAAA-MM-DD");
+        }
+    }
+
+    private void mostrarError(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje, "Revisar datos",
+                JOptionPane.WARNING_MESSAGE);
     }
     
   
@@ -393,16 +570,117 @@ tblPagos.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        // TODO add your handling code here:
+        try {
+            Pedido pedido = obtenerPedidoSeleccionado();
+            if (pedido == null) {
+                throw new IllegalArgumentException("Debe seleccionar un pedido");
+            }
+            double monto = leerMonto();
+            if (monto > pedido.getTotal()) {
+                throw new IllegalArgumentException(
+                        "El monto no puede superar el total del pedido: "
+                        + formatoMoneda.format(pedido.getTotal()));
+            }
+            validarFecha();
+            controlador.registrarPago(
+                    pedido,
+                    monto,
+                    (String) cmbMetodo.getSelectedItem(),
+                    (String) cmbEstado.getSelectedItem(),
+                    txtFecha.getText().trim());
+            JOptionPane.showMessageDialog(this, "Pago registrado correctamente");
+            limpiarFormulario();
+            cargarTabla(controlador.listarPagos());
+        } catch (IllegalArgumentException ex) {
+            mostrarError(ex.getMessage());
+        } catch (RuntimeException ex) {
+            mostrarError(ex.getMessage());
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
-
+        buscarPagos();
     }//GEN-LAST:event_txtBuscarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        // TODO add your handling code here:
+        buscarPagos();
     }//GEN-LAST:event_btnBuscarActionPerformed
+
+    private void buscarPagos() {
+        try {
+            String texto = txtBuscar.getText().trim();
+            cargarTabla(controlador.buscarPorCliente(texto));
+            if (texto.isEmpty()) {
+                return;
+            }
+            if (tblPagos.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(this,
+                        "No existen pagos para ese cliente",
+                        "Busqueda", JOptionPane.INFORMATION_MESSAGE);
+            }
+        } catch (RuntimeException ex) {
+            mostrarError(ex.getMessage());
+        }
+    }
+
+    private void editarPago() {
+        if (idPagoSeleccionado < 0) {
+            mostrarError("Seleccione un pago de la tabla");
+            return;
+        }
+        try {
+            Pedido pedido = obtenerPedidoSeleccionado();
+            if (pedido == null) {
+                throw new IllegalArgumentException("Debe seleccionar un pedido");
+            }
+            double monto = leerMonto();
+            validarFecha();
+
+            Pago pago = controlador.buscarPorId(idPagoSeleccionado);
+            pago.setPedido(pedido);
+            pago.setMonto(monto);
+            pago.setMetodoPago((String) cmbMetodo.getSelectedItem());
+            pago.setEstado((String) cmbEstado.getSelectedItem());
+            pago.setFechaPago(txtFecha.getText().trim());
+
+            if (controlador.actualizarPago(pago)) {
+                JOptionPane.showMessageDialog(this, "Pago actualizado correctamente");
+                limpiarFormulario();
+                cargarTabla(controlador.listarPagos());
+            } else {
+                mostrarError("No se pudo actualizar el pago");
+            }
+        } catch (IllegalArgumentException ex) {
+            mostrarError(ex.getMessage());
+        } catch (RuntimeException ex) {
+            mostrarError(ex.getMessage());
+        }
+    }
+
+    private void eliminarPago() {
+        int fila = tblPagos.getSelectedRow();
+        if (fila < 0 || fila >= pagosEnTabla.size()) {
+            mostrarError("Seleccione un pago de la tabla");
+            return;
+        }
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar el pago seleccionado?", "Confirmar",
+                JOptionPane.YES_NO_OPTION);
+        if (respuesta == JOptionPane.YES_OPTION) {
+            try {
+                Pago pago = pagosEnTabla.get(fila);
+                if (controlador.eliminarPago(pago.getIdPago())) {
+                    JOptionPane.showMessageDialog(this, "Pago eliminado correctamente");
+                    limpiarFormulario();
+                    cargarTabla(controlador.listarPagos());
+                } else {
+                    mostrarError("No se pudo eliminar el pago");
+                }
+            } catch (RuntimeException ex) {
+                mostrarError(ex.getMessage());
+            }
+        }
+    }
 
    
     public static void main(String args[]) {

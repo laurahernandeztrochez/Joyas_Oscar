@@ -65,9 +65,9 @@ public class Aplicacion {
         new VentanaPedido(new PedidoControlador(pedidos)).setVisible(true);
     }
     
-    // public void abrirPago() {
-    //    new VentanaPagos(new PagoControlador(pagos)).setVisible(true);
-    //}
+    public void abrirPago() {
+        new VentanaPagos(new PagoControlador(pagos), pedidos).setVisible(true);
+    }
     
     public PagoRepositorio getPagos() {
     return pagos;
