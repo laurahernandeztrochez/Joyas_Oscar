@@ -349,7 +349,7 @@ btnEditar.setText("Editar");
 
         
            if (btnEditar.getText().equals("Editar")) {
-        JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla");
+        JOptionPane.showMessageDialog(this, "Seleccione una joya de la tabla");
         return;
     }
            String mensaje = controlador.actualizarJoya(
