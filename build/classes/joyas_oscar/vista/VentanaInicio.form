@@ -174,7 +174,7 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace max="-2" attributes="0"/>
-                  <Component id="lblVentas" min="-2" max="-2" attributes="0"/>
+                  <Component id="lblVentas" min="-2" pref="16" max="-2" attributes="0"/>
                   <EmptySpace pref="69" max="32767" attributes="0"/>
               </Group>
           </Group>
@@ -307,9 +307,6 @@
       </Events>
     </Component>
     <Component class="javax.swing.JLabel" name="lblAdministrador">
-      <Properties>
-        <Property name="text" type="java.lang.String" value="Solo el administrador:"/>
-      </Properties>
     </Component>
     <Component class="javax.swing.JButton" name="btnCerrarSesion">
       <Properties>

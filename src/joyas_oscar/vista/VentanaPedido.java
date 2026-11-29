@@ -158,7 +158,7 @@ public class VentanaPedido extends javax.swing.JFrame {
             campo.setCaretColor(Color.WHITE);
             campo.setBorder(BorderFactory.createLineBorder(colorDorado, 1));
         }
-        txtFecha.setText("yyyy-mm-dd");
+        txtFecha.setText("");
         txtDireccion.setText("");
         txtSubtotal.setEditable(false);
         txtTotal.setEditable(false);
@@ -456,6 +456,8 @@ private void estilizarEncabezado(javax.swing.JTable tabla, Color fondo, Color te
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jScrollPane3 = new javax.swing.JScrollPane();
+        jTextArea1 = new javax.swing.JTextArea();
         jLabel1 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblPedidos = new javax.swing.JTable();
@@ -488,6 +490,10 @@ private void estilizarEncabezado(javax.swing.JTable tabla, Color fondo, Color te
         btnCancelar = new javax.swing.JButton();
         btnDetalle = new javax.swing.JButton();
 
+        jTextArea1.setColumns(20);
+        jTextArea1.setRows(5);
+        jScrollPane3.setViewportView(jTextArea1);
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jLabel1.setText("Pedidos registrados");
@@ -518,15 +524,14 @@ private void estilizarEncabezado(javax.swing.JTable tabla, Color fondo, Color te
 
         jLabel5.setText("Fecha");
 
-        txtFecha.setText("yyyy-mm-dd");
+        txtFecha.setText("yyy-mm-dd");
+        txtFecha.addActionListener(this::txtFechaActionPerformed);
 
         jLabel6.setText("Estado");
 
         cmbEstado.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         jLabel7.setText("Direccion de envio");
-
-        txtDireccion.setText("jTextField1");
 
         tblDetalle.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -929,6 +934,10 @@ private void estilizarEncabezado(javax.swing.JTable tabla, Color fondo, Color te
 
     }//GEN-LAST:event_btnDetalleActionPerformed
 
+    private void txtFechaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtFechaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtFechaActionPerformed
+
   
     public static void main(String args[]) {
         
@@ -970,6 +979,8 @@ try {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JTextArea jTextArea1;
     private javax.swing.JTable tblDetalle;
     private javax.swing.JTable tblPedidos;
     private javax.swing.JTextField txtBuscar;
