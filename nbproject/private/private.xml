@@ -5,9 +5,18 @@
         <group>
             <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/Aplicacion.java</file>
             <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/modelo/Pedido.java</file>
-            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/util/ConexionBD.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/repositorio/PagoRepositorio.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/Pruebas/PruebaPagoRepositorio.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/controlador/PagoControlador.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/Pruebas/PruebaPagoControlador.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/vista/VentanaPagos.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/vista/VentanaJoya.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/vista/VentanaInicio.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/repositorio/PedidoRepositorio.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/vista/VentanaMaterial.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/controlador/MaterialControlador.java</file>
             <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/vista/VentanaPedido.java</file>
-            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/vista/VentanaDetallePedido.java</file>
+            <file>file:/C:/Users/Lau04/OneDrive/Documentos/PI/Joyas_Oscar/src/joyas_oscar/controlador/PedidoControlador.java</file>
         </group>
     </open-files>
 </project-private>
