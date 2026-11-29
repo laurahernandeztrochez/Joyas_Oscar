@@ -307,9 +307,6 @@
       </Events>
     </Component>
     <Component class="javax.swing.JLabel" name="lblAdministrador">
-      <Properties>
-        <Property name="text" type="java.lang.String" value="Solo el administrador:"/>
-      </Properties>
     </Component>
     <Component class="javax.swing.JButton" name="btnCerrarSesion">
       <Properties>

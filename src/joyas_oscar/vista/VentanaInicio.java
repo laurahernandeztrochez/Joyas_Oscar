@@ -346,8 +346,6 @@ public class VentanaInicio extends javax.swing.JFrame {
         btnMaterial.setText("Material/materia prima");
         btnMaterial.addActionListener(this::btnMaterialActionPerformed);
 
-        lblAdministrador.setText("Solo el administrador:");
-
         btnCerrarSesion.setText("Cerrar sesión");
         btnCerrarSesion.addActionListener(this::btnCerrarSesionActionPerformed);
 
