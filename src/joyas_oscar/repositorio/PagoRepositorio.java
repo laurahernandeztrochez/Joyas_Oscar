@@ -65,6 +65,48 @@ public class PagoRepositorio {
         return lista;
     }
 
+    public Resumen obtenerResumen(java.time.LocalDate fecha) {
+        String sql = "SELECT "
+                + "COALESCE(SUM(CASE WHEN fecha_pago = ? AND LOWER(estado) = 'pagado' "
+                + "THEN monto ELSE 0 END), 0) AS ventas_dia, "
+                + "COALESCE(SUM(CASE WHEN LOWER(estado) = 'pendiente' "
+                + "THEN 1 ELSE 0 END), 0) AS pagos_pendientes "
+                + "FROM pagos";
+
+        try (Connection con = ConexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(fecha));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Resumen(
+                            rs.getDouble("ventas_dia"),
+                            rs.getInt("pagos_pendientes"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al cargar el resumen de pagos: " + e.getMessage(), e);
+        }
+        throw new RuntimeException("La consulta del resumen de pagos no devolvió resultados.");
+    }
+
+    public static final class Resumen {
+        private final double ventasDia;
+        private final int pagosPendientes;
+
+        private Resumen(double ventasDia, int pagosPendientes) {
+            this.ventasDia = ventasDia;
+            this.pagosPendientes = pagosPendientes;
+        }
+
+        public double getVentasDia() {
+            return ventasDia;
+        }
+
+        public int getPagosPendientes() {
+            return pagosPendientes;
+        }
+    }
+
     /*
      * READ -> buscarPorId
      */

@@ -122,6 +122,23 @@ public class PedidoRepositorio {
         return lista;
     }
 
+    public int contarPorEstado(String estado) {
+        String sql = "SELECT COUNT(*) FROM pedidos WHERE LOWER(estado) = LOWER(?)";
+
+        try (Connection con = ConexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, estado);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al contar pedidos por estado: " + e.getMessage(), e);
+        }
+        throw new RuntimeException("La consulta de pedidos no devolvió resultados.");
+    }
+
     // Este sí trae también los detalles del pedido
     public Pedido buscarPorId(int idPedido) {
         String sql = SELECT_BASE + "WHERE id_pedido = ?";

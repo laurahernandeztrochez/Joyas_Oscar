@@ -4,9 +4,8 @@ package joyas_oscar.vista;
 import javax.swing.JOptionPane;                     
 import joyas_oscar.Aplicacion;                         
 import joyas_oscar.modelo.Usuario;                     
+import joyas_oscar.repositorio.PagoRepositorio;
 import joyas_oscar.repositorio.UsuarioRepositorio;
-import joyas_oscar.modelo.Pago;
-import joyas_oscar.modelo.Pedido;
 
 //Personalizacion
 import java.awt.Color;
@@ -59,30 +58,56 @@ public class VentanaInicio extends javax.swing.JFrame {
     private void cargarResumen() {
     java.time.LocalDate hoy = java.time.LocalDate.now();
     lblFecha.setText(hoy.toString());
+    lblVentas.setText("Cargando ventas...");
+    lblPedidos.setText("Cargando pedidos...");
+    lblPagos.setText("Cargando pagos...");
 
-    double ventas = 0;
-    int pagosPendientes = 0;
-
-    for (Pago p : app.getPagos().listar()) {
-        if (p.getFechaPago().equals(hoy.toString()) && p.getEstado().equalsIgnoreCase("Pagado")) {
-            ventas += p.getMonto();
+    new javax.swing.SwingWorker<ResumenInicio, Void>() {
+        @Override
+        protected ResumenInicio doInBackground() {
+            PagoRepositorio.Resumen resumenPagos = app.getPagos().obtenerResumen(hoy);
+            int pedidosPendientes = app.getPedidos().contarPorEstado("Pendiente");
+            return new ResumenInicio(
+                    resumenPagos.getVentasDia(),
+                    pedidosPendientes,
+                    resumenPagos.getPagosPendientes());
         }
-        if (p.getEstado().equalsIgnoreCase("Pendiente")) {
-            pagosPendientes++;
-        }
-    }
 
-    int pedidosPendientes = 0;
-    for (Pedido ped : app.getPedidos().listar()) {
-        if (ped.getEstado().equalsIgnoreCase("Pendiente")) {
-            pedidosPendientes++;
+        @Override
+        protected void done() {
+            try {
+                ResumenInicio resumen = get();
+                lblVentas.setText("Venta del dia $" + resumen.ventasDia);
+                lblPedidos.setText(resumen.pedidosPendientes + " Pedidos pendientes");
+                lblPagos.setText(resumen.pagosPendientes + " Pagos pendientes");
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                mostrarResumenNoDisponible(ex);
+            } catch (java.util.concurrent.ExecutionException ex) {
+                mostrarResumenNoDisponible(ex.getCause() == null ? ex : ex.getCause());
+            }
         }
-    }
-
-    lblVentas.setText("Venta del dia $" + ventas);
-    lblPedidos.setText(pedidosPendientes + " Pedidos pendientes");
-    lblPagos.setText(pagosPendientes + " Pagos pendientes");
+    }.execute();
 }
+
+    private void mostrarResumenNoDisponible(Throwable error) {
+        lblVentas.setText("Ventas no disponibles");
+        lblPedidos.setText("Pedidos no disponibles");
+        lblPagos.setText("Pagos no disponibles");
+        logger.log(java.util.logging.Level.SEVERE, "No fue posible cargar el resumen del inicio", error);
+    }
+
+    private static final class ResumenInicio {
+        private final double ventasDia;
+        private final int pedidosPendientes;
+        private final int pagosPendientes;
+
+        private ResumenInicio(double ventasDia, int pedidosPendientes, int pagosPendientes) {
+            this.ventasDia = ventasDia;
+            this.pedidosPendientes = pedidosPendientes;
+            this.pagosPendientes = pagosPendientes;
+        }
+    }
     
     private void aplicarPermisos(Usuario usuario) {
     String rol = usuario.getRol().getNombre();
